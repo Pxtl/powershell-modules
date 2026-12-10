@@ -3,7 +3,7 @@
 Describe 'PSVsixGet-Integration' -Tags Integration {
 	BeforeAll {
 		"Uninstall SSAS and SSRS from VSCommunity if VSCommunity is installed..."
-		$vs = Get-VisualStudioInfo -SkuName Community -SkuVersion (ConvertFrom-VsYear 2022) -OnlyLatest -IncludeIncomplete -Verbose:$VerbosePreference
+		$vs = Get-VisualStudio -SkuName Community -SkuVersion (ConvertFrom-VsYear 2022) -OnlyLatest -IncludeIncomplete -Verbose:$VerbosePreference
 		if ($vs) {
 			@('ProBITools.MicrosoftAnalysisServicesModelingProjects2022', 'ProBITools.MicrosoftReportProjectsforVisualStudio2022') |
 				Uninstall-Vsix -SkuName Community -SkuVersion $vs.SkuVersion -Verbose:$VerbosePreference
@@ -18,9 +18,9 @@ Describe 'PSVsixGet-Integration' -Tags Integration {
 			"... it isn't."
 		}
 
-		$vs = Get-VisualStudioInfo -SkuName BuildTools -SkuVersion (ConvertFrom-VsYear 2022) -OnlyLatest -Verbose:$VerbosePreference
+		$vs = Get-VisualStudio -SkuName BuildTools -SkuVersion (ConvertFrom-VsYear 2022) -OnlyLatest -Verbose:$VerbosePreference
 		if (-not $vs) {
-			throw "Get-VisualStudioInfo says BuildTools is not installed.  Either Get-VisualStudioInfo failing or it's not installed. It is needed for this test."
+			throw "Get-VisualStudio says BuildTools is not installed.  Either Get-VisualStudio failing or it's not installed. It is needed for this test."
 		}
 
 		"Removing modules (if any) from buildtools to test their installation..."
