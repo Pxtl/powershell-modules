@@ -277,7 +277,7 @@ function Get-VsixMarketplaceInfo {
 		[string] $FullVsixName,
 
 		# Visual Studio SKU name, eg "Enterprise" or "Community" or "Professional". Note that some VSIX extensions are
-		# bad at publishing this value so it may need to be skipped some times. Will request for all SKUs if not provided.  Also
+		# bad at publishing this value so it may need to be skipped some times. Will request for all SKUs if not provided.
 		[Parameter (Position = 1)]
 		[string] $SkuName
 	)
@@ -325,11 +325,18 @@ function Get-VsixMarketplaceInfo {
 		$FullVsixName = "$publisherName.$extensionName"
 
 		Write-Verbose "Fetching info about '$FullVsixName' from marketplace.visualstudio.com via scraping."
-		$page = invoke-webrequest https://marketplace.visualstudio.com/items?itemName=$FullVsixName -UseBasicParsing #must use basic parsing because built-in parser hangs on this page.
+		$page = Invoke-WebRequest https://marketplace.visualstudio.com/items?itemName=$FullVsixName -UseBasicParsing #must use basic parsing because built-in parser hangs on this page.
 		try {
-			# using oldschool COM HTML parser
+			# using old-school COM HTML parser
 			$normalHTML = New-Object -Com "HTMLFile"
-			$normalHTML.write([System.Text.Encoding]::Unicode.GetBytes($page.RawContent))
+			# have to invoke it through reflection because it's extremely fussy about the format of the argument.
+			[System.__ComObject].InvokeMember(
+				'write',
+				[System.Reflection.BindingFlags]::InvokeMethod,
+				$null,
+				$normalHTML,
+				[object[]]@($page.Content)
+			) | Out-Null
 
 			$vsixScrapeResult = $normalHTML.scripts |
 				Where-Object { $_.className -eq 'jiContent' -and $_.type -eq 'application/json' } |
